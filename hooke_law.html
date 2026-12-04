@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="vendor/fonts/cairo.css">
+<script src="hub/theme-client.js"></script>
+<title>قانون هوك</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#14213d;--mut:#5b6678;--acc:#2b59c3;--line:#cfd8e3;--mass:#d9822b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--card:#18223a;--ink:#e8edf7;--mut:#9aa7bf;--acc:#7da2ff;--line:#2c3a5a;--mass:#f0a04b}}
+:root[data-theme="dark"]{--bg:#0f1624;--card:#18223a;--ink:#e8edf7;--mut:#9aa7bf;--acc:#7da2ff;--line:#2c3a5a;--mass:#f0a04b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:12px;display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media (max-width:700px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+h1{font-size:18px;margin:0 0 8px}
+canvas{width:100%;height:auto;display:block}
+label{display:block;margin:10px 0 2px;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.val{color:var(--acc);font-weight:700}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.row:last-child{border:0}
+button{margin-top:12px;width:100%;padding:10px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.note{color:var(--mut);font-size:12px;margin-top:8px}
+</style></head><body>
+<div class="wrap">
+  <div class="card"><h1>⚖️ قانون هوك</h1><canvas id="cv" width="360" height="480"></canvas></div>
+  <div class="card">
+    <label>الكتلة m: <span class="val" id="mv"></span> كغ</label>
+    <input id="m" type="range" min="0.1" max="2" step="0.05" value="0.5">
+    <label>ثابت المرونة k: <span class="val" id="kv"></span> نيوتن/م</label>
+    <input id="k" type="range" min="10" max="100" step="1" value="40">
+    <label>الاحتكاك (التخميد): <span class="val" id="bv"></span></label>
+    <input id="b" type="range" min="0.2" max="3" step="0.1" value="0.8">
+    <button id="reset">إفلات الكتلة من جديد</button>
+    <div style="margin-top:12px">
+      <div class="row"><span>الاستطالة الحالية x</span><b id="x"></b></div>
+      <div class="row"><span>استطالة الاتزان m·g/k</span><b id="xe"></b></div>
+      <div class="row"><span>قوة الزنبرك F = k·x</span><b id="f"></b></div>
+      <div class="row"><span>طاقة الوضع ½·k·x²</span><b id="e"></b></div>
+    </div>
+    <div class="note">عند الاتزان تتساوى قوة الزنبرك مع الوزن: k·x = m·g (g = 9.8 م/ث²).</div>
+  </div>
+</div>
+<script>
+const G=9.8, S=70, L0=1.0, TOP=24, cv=document.getElementById('cv'), cx=cv.getContext('2d');
+let m=.5,k=40,b=.8,x=0,v=0,last=0;
+const $=id=>document.getElementById(id), css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function read(){m=+$('m').value;k=+$('k').value;b=+$('b').value;$('mv').textContent=m.toFixed(2);$('kv').textContent=k;$('bv').textContent=b.toFixed(1)}
+['m','k','b'].forEach(i=>$(i).addEventListener('input',read));
+$('reset').onclick=()=>{x=0;v=0};
+function step(dt){const a=(m*G-k*x-b*v)/m;v+=a*dt;x+=v*dt}
+function draw(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  const ink=css('--ink'),acc=css('--acc'),mass=css('--mass'),mut=css('--mut'),mid=cv.width/2;
+  cx.strokeStyle=ink;cx.lineWidth=4;cx.beginPath();cx.moveTo(mid-60,TOP);cx.lineTo(mid+60,TOP);cx.stroke();
+  const xd=Math.max(-.8,Math.min(x,4)), yEnd=TOP+(L0+xd)*S;
+  cx.strokeStyle=acc;cx.lineWidth=3;cx.beginPath();cx.moveTo(mid,TOP);
+  const n=14,h=yEnd-TOP;for(let i=1;i<n;i++)cx.lineTo(mid+(i%2?16:-16),TOP+h*i/n);cx.lineTo(mid,yEnd);cx.stroke();
+  const side=26+m*14;cx.fillStyle=mass;cx.fillRect(mid-side/2,yEnd,side,side);
+  cx.fillStyle='#fff';cx.font='bold 13px Cairo,Tahoma';cx.textAlign='center';cx.fillText(m.toFixed(2)+' كغ',mid,yEnd+side/2+4);
+  const ye=TOP+(L0+m*G/k)*S;cx.setLineDash([6,5]);cx.strokeStyle=mut;cx.lineWidth=1;cx.beginPath();cx.moveTo(mid+70,ye);cx.lineTo(mid+140,ye);cx.stroke();cx.setLineDash([]);
+  cx.fillStyle=mut;cx.font='12px Cairo,Tahoma';cx.textAlign='left';cx.fillText('الاتزان',mid+70,ye-4);
+}
+function upd(){$('x').textContent=(x*100).toFixed(1)+' سم';$('xe').textContent=(m*G/k*100).toFixed(1)+' سم';$('f').textContent=(k*x).toFixed(2)+' نيوتن';$('e').textContent=(.5*k*x*x).toFixed(3)+' جول'}
+function frame(t){const dt=Math.min(.03,(t-last)/1000||.016);last=t;for(let i=0;i<5;i++)step(dt/5);draw();upd();requestAnimationFrame(frame)}
+read();requestAnimationFrame(frame);
+</script></body></html>
