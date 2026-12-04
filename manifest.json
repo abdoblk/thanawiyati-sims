@@ -1,0 +1,26 @@
+{
+ "files": {
+  "example_sim.html": {
+   "sha256": "95c0ed201e52da0bbf07d4363009d443ecb98524fc170a6d63430f24eaea525e",
+   "size": 1082
+  }
+ },
+ "minApp": "1.0.0",
+ "remove": [],
+ "schema": 1,
+ "sims": [
+  {
+   "btn": "btn_example_sim",
+   "defaultAccess": "open",
+   "desc": "مثال لمحاكاة تصل عبر حزمة بعيدة دون تحديث التطبيق.",
+   "file": "example_sim.html",
+   "icon": "🧩",
+   "id": "example_sim",
+   "online": false,
+   "short": "تجريبية",
+   "subject": "general",
+   "title": "محاكاة تجريبية"
+  }
+ ],
+ "version": "2026.12.04.1"
+}
